@@ -168,3 +168,7 @@ for i, state in enumerate(states):
 # Longer rods increase period of pivotal oscillation but reduce extent
 
 # %%
+
+
+def main() -> None:
+    plt.show()

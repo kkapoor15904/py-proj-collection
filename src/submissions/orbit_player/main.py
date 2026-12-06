@@ -2,9 +2,9 @@ import importlib
 import traceback
 from pathlib import Path
 
-import gui
-import params
 from vispy import app
+
+from submissions.orbit_player import gui, params
 
 
 def _refresh_scene(scene, view):
@@ -12,7 +12,7 @@ def _refresh_scene(scene, view):
         gui.update_orbit(i, orbit_state, view)
 
 
-if __name__ == "__main__":
+def main() -> None:
     canvas, view = gui.create_canvas()
     scene = gui.build_visuals(len(params.orbits), view)
     _refresh_scene(scene, view)
@@ -23,7 +23,7 @@ if __name__ == "__main__":
     last_content_gui = gui_file.read_bytes()
 
     def check_for_changes(event):
-        global scene, last_content_params, last_content_gui
+        nonlocal scene, last_content_params, last_content_gui
 
         current_content_params = params_file.read_bytes()
         current_content_gui = gui_file.read_bytes()
@@ -67,3 +67,7 @@ if __name__ == "__main__":
     )
 
     app.run()
+
+
+if __name__ == "__main__":
+    main()

@@ -3,7 +3,7 @@ from dataclasses import dataclass
 
 import numpy as np
 from CoolProp.CoolProp import PropsSI
-from utils import Component, ComponentOutput, FlowStream, FluidProperties
+from submissions.thermo.utils import Component, ComponentOutput, FlowStream, FluidProperties
 
 
 @dataclass
@@ -216,6 +216,10 @@ plt.plot(np.round(s, 3), np.round(T, 3))
 plt.ylabel("T [K]")
 plt.xlabel("s [J/kg]")
 plt.grid(True)
+
+
+def main() -> None:
+    plt.show()
 
 
 # %%

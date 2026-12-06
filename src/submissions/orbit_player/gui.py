@@ -1,13 +1,14 @@
 from dataclasses import dataclass
 
 import numpy as np
-import params
-from utils import normalize_vct
 from vispy import scene
 from vispy.scene.visuals import Arrow, Line, Markers, Plane, Sphere, Text
 
+from submissions.orbit_player import params
+from submissions.orbit_player.utils import normalize_vct
+
 LENGTH_SCALE = 1e-4
-ARROW_LABEL_SIZE = 50
+ARROW_LABEL_SIZE = 10
 ARROW_LABEL_DISTANCE_FACTOR = 1.09
 FOCAL_ORIGIN = np.zeros(3)
 EARTH_RADIUS = 6378
@@ -15,12 +16,6 @@ VECTOR_LENGTH_SCALE = EARTH_RADIUS * 1.2 * LENGTH_SCALE
 
 
 def _initialize_new_orbit(index, orbit_line, view):
-    # orbit_line = scene.visuals.Line(
-    #     parent=view.scene,
-    #     color="white",
-    #     width=2,
-    # )
-
     h_arrow, h_label = _create_arrow_with_label("red", f"h{index + 1}", view)
 
     e_arrow, e_label = _create_arrow_with_label("green", f"e{index + 1}", view)
@@ -98,6 +93,15 @@ def _create_arrow_with_label(color, label, view):
     )
 
     return arrow, label_vis
+
+
+def _detach(node):
+    node.parent = None
+
+
+def _attach(node, parent):
+    if node.parent is not parent:
+        node.parent = parent
 
 
 def _update_arrow_position(arrow, label, pos):
@@ -223,22 +227,46 @@ def update_orbit(index: int, state: OrbitSceneState, view):
     state.orbit_line.set_data(pos=scaled_r)
 
     _update_arrow_position(state.h_arrow, state.h_label, h_pos)
-    _update_arrow_position(state.e_arrow, state.e_label, e_pos)
-    _update_arrow_position(state.p_arrow, state.p_label, p_pos)
     _update_arrow_position(state.r_arrow, state.r_label, r_pos)
 
-    state.an_label.pos = (
-        orbit.ascending_node * ARROW_LABEL_DISTANCE_FACTOR * LENGTH_SCALE
+    # Circular orbits have no eccentricity or semi-latus rectum direction.
+    eccentricity_nodes = (
+        state.e_arrow,
+        state.e_label,
+        state.p_arrow,
+        state.p_label,
     )
-    state.dn_label.pos = (
-        orbit.descending_node * ARROW_LABEL_DISTANCE_FACTOR * LENGTH_SCALE
+    if orbit.e == 0:
+        for node in eccentricity_nodes:
+            _detach(node)
+    else:
+        for node in eccentricity_nodes:
+            _attach(node, view.scene)
+        _update_arrow_position(state.e_arrow, state.e_label, e_pos)
+        _update_arrow_position(state.p_arrow, state.p_label, p_pos)
+
+    # Equatorial orbits have no ascending or descending node.
+    node_visuals = (
+        state.an_label,
+        state.dn_label,
+        state.nodal_points,
+        state.line_of_nodes,
     )
-
-    line_of_nodes = (
-        np.vstack([orbit.ascending_node, orbit.descending_node]) * LENGTH_SCALE
-    )
-
-    state.nodal_points.set_data(pos=line_of_nodes)
-
-    state.line_of_nodes.set_data(pos=line_of_nodes)
+    if orbit.inc == 0:
+        for node in node_visuals:
+            _detach(node)
+    else:
+        for node in node_visuals:
+            _attach(node, view.scene)
+        state.an_label.pos = (
+            orbit.ascending_node * ARROW_LABEL_DISTANCE_FACTOR * LENGTH_SCALE
+        )
+        state.dn_label.pos = (
+            orbit.descending_node * ARROW_LABEL_DISTANCE_FACTOR * LENGTH_SCALE
+        )
+        line_of_nodes = (
+            np.vstack([orbit.ascending_node, orbit.descending_node]) * LENGTH_SCALE
+        )
+        state.nodal_points.set_data(pos=line_of_nodes)
+        state.line_of_nodes.set_data(pos=line_of_nodes)
     # view.camera.set_range()

@@ -333,3 +333,7 @@ def get_spacecraft_state_space_derivative(
 
         omega_ob_b = omega_ib_b - (omega_ie_b + omega_eo_b)
         result[15:19] = attitude_quat_rate(attitude_q, omega_ob_b)
+
+
+def main() -> None:
+    """Module runs its setup at import time; hook for console script / ``-m``."""

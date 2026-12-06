@@ -2,7 +2,8 @@
 from dataclasses import dataclass, field
 
 import numpy as np
-from utils import (
+
+from submissions.orbit_player.utils import (
     eccentric_from_true_anomaly,
     mean_from_eccentric_anomaly,
     orbital_elements_from_rv,
@@ -26,21 +27,34 @@ class OrbitTrajectory:
     v_P: np.ndarray
     r_E: np.ndarray
     v_E: np.ndarray
+    circular: bool
 
     @property
     def r_apogee_P(self):
-        return self.r_E[np.argmax(np.linalg.norm(self.r_P, axis=1))]
+        if self.circular:
+            return self.r_P[0]
+
+        return self.r_P[np.argmax(np.linalg.norm(self.r_P, axis=1))]
 
     @property
     def r_apogee_E(self):
+        if self.circular:
+            return self.r_E[0]
+
         return self.r_E[np.argmax(np.linalg.norm(self.r_E, axis=1))]
 
     @property
     def r_perigee_P(self):
-        return self.r_E[np.argmin(np.linalg.norm(self.r_E, axis=1))]
+        if self.circular:
+            return self.r_P[0]
+
+        return self.r_P[np.argmin(np.linalg.norm(self.r_P, axis=1))]
 
     @property
     def r_perigee_E(self):
+        if self.circular:
+            return self.r_E[0]
+
         return self.r_E[np.argmin(np.linalg.norm(self.r_E, axis=1))]
 
 
@@ -173,6 +187,7 @@ class Orbit:
             v_E=v_vct_inertial,
             r_P=r_vct_perifocal,
             v_P=v_vct_perifocal,
+            circular=self.e == 0.0,
         )
 
     def apply_delta_v(self, r_P: np.ndarray, dv_H: np.ndarray):
@@ -209,16 +224,14 @@ class Orbit:
 
 
 # %%
-orbit1 = Orbit(a=25000, e=0.7, inc=-60)
-traj1 = orbit1.calculate_trajectory()
-rp = traj1.r_P[0]
-orbit2 = orbit1.apply_delta_v(traj1.r_P[250], np.array([0.0, 1.0, 0]))
-traj2 = orbit2.calculate_trajectory()
-orbit3 = orbit2.apply_delta_v(traj2.r_apogee_P, np.array([0.0, 0.0, 1.0]))
+orbits: list[Orbit] = []
 
-orbits = [orbit1, orbit2, orbit3]
+orbit1 = Orbit(a=10000, e=0.0, raan=0, inc=20)
+orbits.append(orbit1)
 
-# %%
-
+tra1 = orbit1.calculate_trajectory()
+dv1 = np.array([0, 2.0, -2.0])
+orbit2 = orbit1.apply_delta_v(tra1.r_P[499], dv1)
+orbits.append(orbit2)
 
 # %%

@@ -158,3 +158,7 @@ axs[0].plot(times2, pos[:max_idx])
 
 axs[1].plot(times2, (states[:, 3])[:max_idx])
 # %%
+
+
+def main() -> None:
+    plt.show()

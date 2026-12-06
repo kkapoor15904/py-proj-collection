@@ -126,83 +126,77 @@ for i in range(n):
     x[i] = xi
     y[i] = yi
 
-# Set up vispy canvas
-canvas = vispy.scene.SceneCanvas(
-    keys="interactive", show=True, bgcolor="black", size=(800, 600)
-)
-view = canvas.central_widget.add_view()
-view.camera = "panzoom"
-view.camera.aspect = 1.0
-view.camera.rect = (-2.5, -2.5, 5, 5)
-
-# VisPy default: +X right, +Y up. Rotate −90° so +x_phys → down, +y_phys → right.
-frame_tf = MatrixTransform()
-frame_tf.rotate(-90, (0, 0, 1))
-
-# Create visuals for rods, masses, and trails
-rod_lines = []
-for i in range(n):
-    rod = visuals.Line(color="white", width=2, method="gl")
-    rod.transform = frame_tf
-    view.add(rod)
-    rod_lines.append(rod)
-
-mass_markers = []
-for i in range(n):
-    marker = visuals.Markers()
-    marker.transform = frame_tf
-    marker.set_data(
-        pos=np.array([[0, 0, 0]], dtype=np.float32), face_color="white", size=10
+def main() -> None:
+    canvas = vispy.scene.SceneCanvas(
+        keys="interactive", show=True, bgcolor="black", size=(800, 600)
     )
-    view.add(marker)
-    mass_markers.append(marker)
+    view = canvas.central_widget.add_view()
+    view.camera = "panzoom"
+    view.camera.aspect = 1.0
+    view.camera.rect = (-2.5, -2.5, 5, 5)
 
-trail_lines = []
-for i in range(n):
-    trail = visuals.Line(color=Color("white", alpha=0.7), width=1, connect="strip")
-    trail.transform = frame_tf
-    view.add(trail)
-    trail_lines.append(trail)
+    # VisPy default: +X right, +Y up. Rotate −90° so +x_phys → down, +y_phys → right.
+    frame_tf = MatrixTransform()
+    frame_tf.rotate(-90, (0, 0, 1))
 
-# For repeat playback
-frames = len(timesteps)
-current_frame = 0
-
-
-def update(event):
-    global current_frame
-    t_ind = current_frame
-
-    # For trail, show last trail_length timesteps
+    rod_lines = []
     for i in range(n):
-        # Get origin for the rod
-        if i == 0:
-            x0, y0_ = 0.0, 0.0
-        else:
-            x0 = x[i - 1, t_ind]
-            y0_ = y[i - 1, t_ind]
-        # Current mass pos
-        x1 = x[i, t_ind]
-        y1 = y[i, t_ind]
-        rod_lines[i].set_data(np.array([[x0, y0_], [x1, y1]], dtype=np.float32))
+        rod = visuals.Line(color="white", width=2, method="gl")
+        rod.transform = frame_tf
+        view.add(rod)
+        rod_lines.append(rod)
 
-        mass_markers[i].set_data(
-            pos=np.array([[x1, y1, 0]], dtype=np.float32), face_color="white", size=16
+    mass_markers = []
+    for i in range(n):
+        marker = visuals.Markers()
+        marker.transform = frame_tf
+        marker.set_data(
+            pos=np.array([[0, 0, 0]], dtype=np.float32), face_color="white", size=10
         )
+        view.add(marker)
+        mass_markers.append(marker)
 
-        trail_start = max(0, t_ind - trail_length + 1)
-        # np.stack to get (N, 2)
-        trail_pts = np.stack(
-            (x[i, trail_start : t_ind + 1], y[i, trail_start : t_ind + 1]), axis=1
-        ).astype(np.float32)
-        trail_lines[i].set_data(trail_pts)
+    trail_lines = []
+    for i in range(n):
+        trail = visuals.Line(color=Color("white", alpha=0.7), width=1, connect="strip")
+        trail.transform = frame_tf
+        view.add(trail)
+        trail_lines.append(trail)
 
-    current_frame += 1
-    if current_frame >= frames:
-        current_frame = 0  # Loop animation
+    frames = len(timesteps)
+    current_frame = 0
 
+    def update(event):
+        nonlocal current_frame
+        t_ind = current_frame
 
-timer = app.Timer(interval=1.0 / fps, connect=update, start=True)
+        for i in range(n):
+            if i == 0:
+                x0, y0_ = 0.0, 0.0
+            else:
+                x0 = x[i - 1, t_ind]
+                y0_ = y[i - 1, t_ind]
+            x1 = x[i, t_ind]
+            y1 = y[i, t_ind]
+            rod_lines[i].set_data(np.array([[x0, y0_], [x1, y1]], dtype=np.float32))
+
+            mass_markers[i].set_data(
+                pos=np.array([[x1, y1, 0]], dtype=np.float32), face_color="white", size=16
+            )
+
+            trail_start = max(0, t_ind - trail_length + 1)
+            trail_pts = np.stack(
+                (x[i, trail_start : t_ind + 1], y[i, trail_start : t_ind + 1]), axis=1
+            ).astype(np.float32)
+            trail_lines[i].set_data(trail_pts)
+
+        current_frame += 1
+        if current_frame >= frames:
+            current_frame = 0
+
+    app.Timer(interval=1.0 / fps, connect=update, start=True)
+    app.run()
+
 
 if __name__ == "__main__":
-    app.run()
+    main()

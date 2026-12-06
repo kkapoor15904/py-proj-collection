@@ -50,3 +50,7 @@ states[:, 1:-1] = states_int
 x = np.linspace(0, L, N_int + 2)
 plt.plot(x, states[::1000].T)
 # %%
+
+
+def main() -> None:
+    plt.show()

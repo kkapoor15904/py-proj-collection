@@ -1,0 +1,1 @@
+"""Ball-on-a-bar balance simulation."""

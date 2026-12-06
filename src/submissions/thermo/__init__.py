@@ -1,0 +1,1 @@
+"""Thermodynamics scripts (CoolProp); install with ``uv sync --extra thermo``."""
