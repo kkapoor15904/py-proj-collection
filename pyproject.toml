@@ -1,0 +1,27 @@
+[project]
+name = "submissions"
+version = "0.1.0"
+description = "Collection of standalone simulation projects (each under src/submissions/<name>/)."
+readme = "README.md"
+authors = [
+    { name = "Krishna Kapoor", email = "kapoorkrishna846@gmail.com" }
+]
+requires-python = ">=3.14"
+dependencies = [
+    "matplotlib",
+    "numba",
+    "numpy",
+    "scipy",
+    "sympy",
+    "vispy",
+]
+
+# Individual projects live in src/submissions/<project>/ and are run as scripts,
+# not as a single package entry point. See README.md.
+[project.optional-dependencies]
+npend = ["numpy", "sympy", "scipy", "matplotlib", "vispy"]
+simple-gyro = ["numpy", "numba", "scipy", "matplotlib"]
+
+[build-system]
+requires = ["uv_build>=0.12.0,<0.13.0"]
+build-backend = "uv_build"
